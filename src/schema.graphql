@@ -1,0 +1,176 @@
+type Flow {
+  id: Int!
+  uid: String!
+  name: String!
+  description: String
+  is_public: Boolean!
+  nodes: [Node!]!
+  edges: [Edge!]!
+}
+
+type Node {
+  id: String!
+  type: String
+  position_x: Float
+  position_y: Float
+  params: [NodeParam!]
+}
+
+type NodeParam {
+  id: Int!
+  key: String
+  value: String
+}
+
+type Edge {
+  id: String!
+  label: String
+  source_node: Node!
+  target_node: Node!
+  rules: [Rule!]
+}
+
+type Rule {
+  id: Int!
+  logic: String
+  condition: String
+}
+
+type Process {
+  id: Int!
+  uid: String!
+  current_node: Node!
+  status: Int!
+  flow: Flow!
+  created_at: DateTime!
+  creator: User
+}
+
+type User {
+  id: Int!
+  uid: String!
+  name: String!
+  surname: String
+  mail: String!
+  type: Int!
+  status: Int!
+}
+
+type Query {
+  flows(where: FlowWhereInput): [Flow!]!
+  findFirstFlow(where: FlowWhereInput): Flow
+  processes(where: ProcessWhereInput): [Process!]!
+  findFirstProcess(where: ProcessWhereInput): Process
+}
+
+type Mutation {
+  upsertOneFlow(where: FlowWhereUniqueInput!, create: FlowCreateInput!, update: FlowUpdateInput!): Flow!
+  updateOneProcess(where: ProcessWhereUniqueInput!, data: ProcessUpdateInput!): Process
+}
+
+input FlowWhereInput {
+  uid: StringFilter
+}
+
+input ProcessWhereInput {
+  uid: StringFilter
+}
+
+input FlowWhereUniqueInput {
+  uid: String
+}
+
+input FlowCreateInput {
+  name: String!
+  description: String
+  is_public: Boolean
+  nodes: NodeCreateNestedManyWithoutFlowInput
+  edges: EdgeCreateNestedManyWithoutFlowInput
+}
+
+input FlowUpdateInput {
+  name: StringFieldUpdateOperationsInput
+  nodes: NodeUpdateManyWithoutFlowInput
+  edges: EdgeUpdateManyWithoutFlowInput
+}
+
+input NodeCreateNestedManyWithoutFlowInput {
+  create: [NodeCreateInput!]
+}
+
+input NodeUpdateManyWithoutFlowInput {
+  deleteMany: [NodeWhereInput!]
+  create: [NodeCreateInput!]
+}
+
+input NodeCreateInput {
+  id: String!
+  type: String
+  position_x: Float
+  position_y: Float
+  params: NodeParamCreateNestedManyWithoutNodeInput
+}
+
+input NodeParamCreateNestedManyWithoutNodeInput {
+  create: [NodeParamCreateInput!]
+}
+
+input NodeParamCreateInput {
+  key: String
+  value: String
+}
+
+input EdgeCreateNestedManyWithoutFlowInput {
+  create: [EdgeCreateInput!]
+}
+
+input EdgeUpdateManyWithoutFlowInput {
+  deleteMany: [EdgeWhereInput!]
+  create: [EdgeCreateInput!]
+}
+
+input EdgeCreateInput {
+  id: String!
+  label: String
+  source_node: NodeRelationInput!
+  target_node: NodeRelationInput!
+}
+
+input NodeRelationInput {
+  connect: NodeWhereUniqueInput
+}
+
+input NodeWhereUniqueInput {
+  id: String
+}
+
+input NodeWhereInput {
+  id: StringFilter
+}
+
+input EdgeWhereInput {
+  id: StringFilter
+}
+
+input ProcessUpdateInput {
+  current_node: NodeRelationInput
+  status: IntFieldUpdateOperationsInput
+}
+
+input ProcessWhereUniqueInput {
+  uid: String
+}
+
+input StringFilter {
+  equals: String
+}
+
+input StringFieldUpdateOperationsInput {
+  set: String
+}
+
+input IntFieldUpdateOperationsInput {
+  set: Int
+}
+
+scalar DateTime
